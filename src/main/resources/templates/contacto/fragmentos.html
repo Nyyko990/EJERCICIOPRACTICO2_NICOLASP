@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"/>
+
+    <body>
+        <!-- fragmento 1 formulario de contacto o confirmación del envío -->
+        <section th:fragment="formulario">
+            <div class="row py-4 justify-content-center">
+                <div class="col-md-6">
+                    <!-- Confirmación en pantalla después de enviar -->
+                    <div class="card" th:if="${contactoEnviado != null}">
+                        <div class="card-header bg-success text-white">
+                            <h4 class="mb-0"><i class="fas fa-envelope-circle-check"></i> [[#{contacto.recibidoTitulo}]]</h4>
+                        </div>
+                        <div class="card-body">
+                            <p class="lead">[[#{contacto.recibido(${contactoEnviado.nombre}, ${contactoEnviado.asunto}, ${contactoEnviado.email})}]]</p>
+                            <blockquote class="border-start ps-3 text-muted">[[${contactoEnviado.mensaje}]]</blockquote>
+                        </div>
+                        <div class="card-footer text-end">
+                            <a th:href="@{/contacto}" class="btn btn-primary"><i class="fas fa-pen"></i> [[#{contacto.otro}]]</a>
+                        </div>
+                    </div>
+
+                    <form th:if="${contactoEnviado == null}" method="POST" th:action="@{/contacto}"
+                          th:object="${contacto}" class="was-validated">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>[[#{contacto.titulo}]]</h4>
+                                <p class="text-muted mb-0"><i class="fa-regular fa-clock"></i> [[#{contacto.horario}]]</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="nombre">[[#{contacto.nombre}]]</label>
+                                    <input type="text" id="nombre" class="form-control" th:field="*{nombre}" maxlength="150" required/>
+                                    <div th:if="${#fields.hasErrors('nombre')}" class="text-danger"><p th:errors="*{nombre}"></p></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email">[[#{contacto.email}]]</label>
+                                    <input type="email" id="email" class="form-control" th:field="*{email}" maxlength="200" required/>
+                                    <div th:if="${#fields.hasErrors('email')}" class="text-danger"><p th:errors="*{email}"></p></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="asunto">[[#{contacto.asunto}]]</label>
+                                    <input type="text" id="asunto" class="form-control" th:field="*{asunto}" maxlength="100" required/>
+                                    <div th:if="${#fields.hasErrors('asunto')}" class="text-danger"><p th:errors="*{asunto}"></p></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="mensaje">[[#{contacto.mensaje}]]</label>
+                                    <textarea id="mensaje" class="form-control" th:field="*{mensaje}" rows="5"
+                                              minlength="10" maxlength="1000" required></textarea>
+                                    <div th:if="${#fields.hasErrors('mensaje')}" class="text-danger"><p th:errors="*{mensaje}"></p></div>
+                                </div>
+                            </div>
+                            <div class="card-footer text-end">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-paper-plane"></i> [[#{contacto.enviar}]]
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

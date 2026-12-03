@@ -1,0 +1,127 @@
+/* Paleta del Cine Luciérnaga: se sobrescriben las variables de Bootstrap,
+   las vistas conservan las mismas clases del portafolio */
+:root {
+    --bs-primary: #2F4B8A;
+    --bs-primary-rgb: 47, 75, 138;
+    --bs-success: #1B2A49;
+    --bs-success-rgb: 27, 42, 73;
+    --bs-info: #12192B;
+    --bs-info-rgb: 18, 25, 43;
+    --bs-warning: #F2C230;
+    --bs-warning-rgb: 242, 194, 48;
+    --bs-link-color: #2F4B8A;
+    --bs-link-color-rgb: 47, 75, 138;
+    --bs-link-hover-color: #203461;
+    --bs-link-hover-color-rgb: 32, 52, 97;
+}
+
+.btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #2F4B8A;
+    --bs-btn-border-color: #2F4B8A;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #263D70;
+    --bs-btn-hover-border-color: #263D70;
+    --bs-btn-focus-shadow-rgb: 47, 75, 138;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #203461;
+    --bs-btn-active-border-color: #203461;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: #2F4B8A;
+    --bs-btn-disabled-border-color: #2F4B8A;
+}
+
+.btn-success {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #1B2A49;
+    --bs-btn-border-color: #1B2A49;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #15213A;
+    --bs-btn-hover-border-color: #15213A;
+    --bs-btn-focus-shadow-rgb: 27, 42, 73;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #111B30;
+    --bs-btn-active-border-color: #111B30;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: #1B2A49;
+    --bs-btn-disabled-border-color: #1B2A49;
+}
+
+.btn-info {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #12192B;
+    --bs-btn-border-color: #12192B;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #0D1220;
+    --bs-btn-hover-border-color: #0D1220;
+    --bs-btn-focus-shadow-rgb: 18, 25, 43;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #0A0E19;
+    --bs-btn-active-border-color: #0A0E19;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: #12192B;
+    --bs-btn-disabled-border-color: #12192B;
+}
+
+.btn-warning {
+    --bs-btn-color: #3A2E05;
+    --bs-btn-bg: #F2C230;
+    --bs-btn-border-color: #F2C230;
+    --bs-btn-hover-color: #3A2E05;
+    --bs-btn-hover-bg: #E0B020;
+    --bs-btn-hover-border-color: #E0B020;
+    --bs-btn-focus-shadow-rgb: 242, 194, 48;
+    --bs-btn-active-color: #3A2E05;
+    --bs-btn-active-bg: #CFA21A;
+    --bs-btn-active-border-color: #CFA21A;
+    --bs-btn-disabled-color: #3A2E05;
+    --bs-btn-disabled-bg: #F2C230;
+    --bs-btn-disabled-border-color: #F2C230;
+}
+
+/* El amarillo necesita texto oscuro para leerse */
+.text-bg-warning,
+.bg-warning.text-white {
+    color: #3A2E05 !important;
+}
+
+/* Badge del género en las tarjetas de la cartelera */
+.badge-genero {
+    background-color: #DCE6F7;
+    color: #1B2A49;
+}
+
+/* Efecto de la semana 12, limitado a las tarjetas de la grilla de funciones */
+.card.h-100 {
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+    z-index: 1;
+}
+.card.h-100:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+@media print {
+    /* Repite la cabecera de la tabla en cada página */
+    thead {
+        display: table-header-group;
+    }
+
+    tr {
+        page-break-inside: avoid;
+    }
+
+    table {
+        margin: 0 !important;
+    }
+
+    .card, .card-body {
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Oculta menú, pie y botones al imprimir la confirmación */
+    .d-print-none, .navbar, .footer {
+        display: none !important;
+    }
+}

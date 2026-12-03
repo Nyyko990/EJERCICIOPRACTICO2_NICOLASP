@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"/>
+
+    <body>
+        <!-- fragmento 1 para agregar función en ventana modal -->
+        <section th:fragment="agregar">
+            <div class='row py-4 mb-2 bg-light'>
+                <div class='col-md-1'></div>
+                <div class='col-md-3' sec:authorize="hasRole('ROLE_ADMIN')">
+                    <button type="button" class="btn btn-primary"
+                            data-bs-toggle="modal" data-bs-target="#agregarFuncionModal">
+                        <i class="fa-solid fa-plus"></i> [[#{funcion.agregar}]]</button>
+                </div>
+            </div>
+            <!-- Modal -->
+            <div class="modal fade" id="agregarFuncionModal" tabindex="-1"
+                 aria-labelledby="agregarFuncionLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header bg-info text-white">
+                            <h1 class="modal-title fs-5" id="agregarFuncionLabel">
+                                <i class="fa-solid fa-calendar-plus"></i> [[#{funcion.agregar}]]</h1>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <form th:action='@{/admin/funciones/guardar}' th:object='${funcion}'
+                              class='was-validated' method="post">
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label>[[#{funcion.pelicula}]]</label>
+                                    <select name="pelicula.id" class="form-select" required>
+                                        <option th:each="p : ${peliculas}" th:value="${p.id}">[[${p.titulo}]]</option>
+                                    </select>
+                                </div>
+                                <div class='mb-3'>
+                                    <label>[[#{funcion.sala}]]</label>
+                                    <input type="text" name='sala' class='form-control' maxlength="50" required/>
+                                </div>
+                                <div class='mb-3'>
+                                    <label>[[#{funcion.fechaHora}]]</label>
+                                    <input type="datetime-local" name='fechaHora' class='form-control' required/>
+                                </div>
+                                <div class="mb-3">
+                                    <label>[[#{funcion.precio}]]</label>
+                                    <input type="number" class="form-control" name="precio" min="0" step="0.01" required/>
+                                </div>
+                                <div class="mb-3">
+                                    <label>[[#{funcion.capacidad}]]</label>
+                                    <input type="number" class="form-control" name="capacidad" min="1" max="1000" required/>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- fragmento 2 para el listado de funciones -->
+        <section th:fragment="listado" class="p-3">
+            <div class="row p-3">
+                <div class="col-md-9">
+                    <div class="card p-2">
+                        <div class="card-header"><h4>[[#{funcion.listado}]]</h4></div>
+                        <div class="card-body">
+                            <div class="table-responsive" th:if="${funciones != null and !funciones.empty}">
+                                <table class="table table-striped table-hover">
+                                    <thead><tr><th>#</th>
+                                            <th>[[#{funcion.pelicula}]]</th>
+                                            <th>[[#{funcion.fechaHora}]]</th>
+                                            <th>[[#{funcion.sala}]]</th>
+                                            <th class="text-end">[[#{funcion.precio}]]</th>
+                                            <th class="text-center">[[#{funcion.cupos}]]</th>
+                                            <th>[[#{funcion.activa}]]</th>
+                                            <th sec:authorize="hasRole('ROLE_ADMIN')"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="f : ${funciones}">
+                                            <td>[[${f.id}]]</td>
+                                            <td>[[${f.pelicula.titulo}]]</td>
+                                            <td>[[${#temporals.format(f.fechaHora, 'dd/MM/yyyy HH:mm')}]]</td>
+                                            <td>[[${f.sala}]]</td>
+                                            <td class="text-end">[[${#numbers.formatCurrency(f.precio)}]]</td>
+                                            <td class="text-center">[[${f.cuposDisponibles}]] / [[${f.capacidad}]]</td>
+                                            <td th:text="${f.activa} ? #{texto.activa} : #{texto.inactiva}"></td>
+                                            <td class="text-nowrap" sec:authorize="hasRole('ROLE_ADMIN')">
+                                                <a th:href="@{/admin/funciones/consultar/{id}(id=${f.id})}" class="btn btn-primary">
+                                                    <i class="fas fa-eye"></i> [[#{accion.consultar}]]</a>
+                                                <a th:href="@{/admin/funciones/modificar/{id}(id=${f.id})}" class="btn btn-warning">
+                                                    <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]</a>
+                                                <button type="button" class="btn btn-danger" th:if="${f.activa}"
+                                                        data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                                        th:data-bs-id="${f.id}"
+                                                        th:data-bs-descripcion="${f.pelicula.titulo} + ' (' + ${#temporals.format(f.fechaHora, 'dd/MM HH:mm')} + ', ' + ${f.sala} + ')'">
+                                                    <i class="fa-solid fa-power-off"></i> [[#{accion.desactivar}]]
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table></div>
+                            <div class="text-center p-2" th:if="${funciones == null or funciones.empty}">
+                                <span>[[#{lista.vacia}]]</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center bg-success text-white mb-3">
+                        <div class="card-body"><h3>[[#{funcion.total}]]</h3>
+                            <h4 class="fs-2"><i class="fas fa-calendar-days"></i> [[${totalFunciones}]]</h4>
+                        </div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3 Fragmento que se utiliza en la página modifica.html -->
+        <section th:fragment="editar">
+            <div class="row">
+                <div class="col-md-2"></div>
+                <div class="col-md-8">
+                    <form method="POST" th:action="@{/admin/funciones/guardar}"
+                          th:object="${funcion}" class="was-validated">
+                        <input type="hidden" th:field="*{id}"/>
+                        <div class="row py-4 mb-4 bg-light">
+                            <div class="col-md-4 d-grid">
+                                <a th:href="@{/admin/funciones/listado}" class="btn btn-primary">
+                                    <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                            </div>
+                            <div class="col-md-4 d-grid">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-check"></i> [[#{accion.guardar}]]</button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <div class="card">
+                                    <div class="card-header"><h4>[[#{accion.actualizar}]]</h4></div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label>[[#{funcion.pelicula}]]</label>
+                                            <select th:field="*{pelicula.id}" class="form-select" required>
+                                                <option th:each="p : ${peliculas}" th:value="${p.id}">
+                                                    [[${p.titulo}]][[${p.activa} ? '' : ' (' + #{texto.inactiva} + ')']]
+                                                </option>
+                                            </select>
+                                            <div th:if="${#fields.hasErrors('pelicula')}" class="text-danger"><p th:errors="*{pelicula}"></p></div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>[[#{funcion.sala}]]</label>
+                                            <input type="text" class="form-control" th:field="*{sala}" maxlength="50" required/>
+                                            <div th:if="${#fields.hasErrors('sala')}" class="text-danger"><p th:errors="*{sala}"></p></div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>[[#{funcion.fechaHora}]]</label>
+                                            <input type="datetime-local" class="form-control" th:field="*{fechaHora}" required/>
+                                            <div th:if="${#fields.hasErrors('fechaHora')}" class="text-danger"><p th:errors="*{fechaHora}"></p></div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>[[#{funcion.precio}]]</label>
+                                            <input type="number" class="form-control" th:field="*{precio}" min="0" step="0.01" required/>
+                                            <div th:if="${#fields.hasErrors('precio')}" class="text-danger"><p th:errors="*{precio}"></p></div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>[[#{funcion.capacidad}]]</label>
+                                            <input type="number" class="form-control" th:field="*{capacidad}" min="1" max="1000" required/>
+                                            <div th:if="${#fields.hasErrors('capacidad')}" class="text-danger"><p th:errors="*{capacidad}"></p></div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="activa1">[[#{funcion.activa}]]</label>
+                                            <input class="form-check-input" type="checkbox" th:field="*{activa}"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4 fragmento para consultar una función y su historial de reservas -->
+        <section th:fragment="detalle" class="p-3">
+            <div class="row p-3">
+                <div class="col-md-4 mb-3">
+                    <div class="card p-2">
+                        <div class="card-header"><h4>[[#{funcion.detalle}]]</h4></div>
+                        <div class="card-body">
+                            <h5>[[${funcion.pelicula.titulo}]]</h5>
+                            <p><strong>[[#{funcion.fechaHora}]]:</strong> [[${#temporals.format(funcion.fechaHora, 'EEEE dd/MM/yyyy HH:mm')}]]</p>
+                            <p><strong>[[#{funcion.sala}]]:</strong> [[${funcion.sala}]]</p>
+                            <p><strong>[[#{funcion.precio}]]:</strong> [[${#numbers.formatCurrency(funcion.precio)}]]</p>
+                            <p><strong>[[#{funcion.cupos}]]:</strong> [[${funcion.cuposDisponibles}]] / [[${funcion.capacidad}]]</p>
+                            <p><strong>[[#{funcion.activa}]]:</strong>
+                                <span th:text="${funcion.activa} ? #{texto.activa} : #{texto.inactiva}"></span></p>
+                        </div>
+                        <div class="card-footer d-flex justify-content-between">
+                            <a th:href="@{/admin/funciones/listado}" class="btn btn-primary">
+                                <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                            <a th:href="@{/admin/funciones/modificar/{id}(id=${funcion.id})}" class="btn btn-warning">
+                                <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card p-2">
+                        <div class="card-header"><h4>[[#{funcion.reservas}]]</h4></div>
+                        <div class="card-body">
+                            <div class="table-responsive" th:if="${reservas != null and !reservas.empty}">
+                                <table class="table table-striped table-hover">
+                                    <thead><tr><th>#</th>
+                                            <th>[[#{reserva.cliente}]]</th>
+                                            <th class="text-center">[[#{reserva.cantidad}]]</th>
+                                            <th>[[#{reserva.estado}]]</th>
+                                            <th>[[#{reserva.fecha}]]</th>
+                                        </tr></thead>
+                                    <tbody>
+                                        <tr th:each="r : ${reservas}">
+                                            <td>[[${r.id}]]</td>
+                                            <td>[[${r.usuario.nombre}]]<br/><span class="text-muted">[[${r.usuario.email}]]</span></td>
+                                            <td class="text-center">[[${r.cantidad}]]</td>
+                                            <td>
+                                                <span th:if="${r.estado.name() == 'CONFIRMADA'}" class="badge text-bg-success">[[${r.estado.etiqueta}]]</span>
+                                                <span th:unless="${r.estado.name() == 'CONFIRMADA'}" class="badge text-bg-secondary">[[${r.estado.etiqueta}]]</span>
+                                            </td>
+                                            <td>[[${#temporals.format(r.fechaCreacion, 'dd/MM/yyyy HH:mm')}]]</td>
+                                        </tr>
+                                    </tbody>
+                                </table></div>
+                            <div class="text-center p-2" th:if="${reservas == null or reservas.empty}">
+                                <span>[[#{lista.vacia}]]</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5 fragmento para confirmar que se desea desactivar una función -->
+        <section th:fragment="confirmarDesactivar">
+            <div class="modal fade"
+                 id="confirmModal"
+                 tabindex="-1"
+                 aria-labelledby="modalLabel"
+                 aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form th:action="@{/admin/funciones/desactivar}" method="post">
+                            <input type="hidden" name="id" id="modalId"/>
+                            <div class="modal-header bg-warning text-white">
+                                <h5 class="modal-title" id="modalLabel">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> [[#{accion.confirmar}]]
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>[[#{accion.confirmar.texto1}]] <span id="modalDescripcion"></span>?</p>
+                                <h6>[[#{accion.confirmar.texto2}]]</h6>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fa-solid fa-power-off"></i> [[#{accion.desactivar}]]
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </body>
+</html>

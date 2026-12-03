@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <!-- 1 Fragmento con el formulario de registro público (rol USUARIO) -->
+        <section th:fragment="nuevoUsuario">
+            <div class="row py-4 justify-content-center">
+                <div class="col-md-5 col-lg-4">
+                    <form method="POST" th:action="@{/registro/crear}" th:object="${usuario}" class="was-validated">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>[[#{registro.titulo}]]</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="nombre">[[#{usuario.nombre}]]</label>
+                                    <input type="text" id="nombre" class="form-control" th:field="*{nombre}" maxlength="150" required/>
+                                    <div th:if="${#fields.hasErrors('nombre')}" class="text-danger"><p th:errors="*{nombre}"></p></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email">[[#{usuario.email}]]</label>
+                                    <input type="email" id="email" class="form-control" th:field="*{email}" maxlength="200" required/>
+                                    <div th:if="${#fields.hasErrors('email')}" class="text-danger"><p th:errors="*{email}"></p></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password">[[#{usuario.password}]]</label>
+                                    <input type="password" id="password" name="password" class="form-control"
+                                           minlength="8" maxlength="72" autocomplete="new-password" required/>
+                                    <div class="form-text">[[#{usuario.passwordAyuda}]]</div>
+                                </div>
+                            </div>
+                            <div class="card-footer d-flex justify-content-between align-items-center">
+                                <a th:href="@{/login}" class="btn btn-primary">
+                                    <i class="fas fa-arrow-left"></i> [[#{registro.yaTiene}]]</a>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-user-plus"></i> [[#{registro.titulo}]]</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

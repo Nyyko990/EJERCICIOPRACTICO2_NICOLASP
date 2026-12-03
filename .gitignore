@@ -1,0 +1,6 @@
+target/
+.idea/
+nbproject/
+*.log
+application-local.properties
+uploads/

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"/>
+
+        <section class="p-3">
+            <div class="row p-3">
+                <div class="col-12 mb-3"><h3>[[#{admin.panel}]]</h3></div>
+                <!-- Tarjetas de total, una por sección -->
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card text-center bg-success text-white mb-3">
+                        <div class="card-body"><h3>[[#{admin.peliculasActivas}]]</h3>
+                            <h4 class="fs-2"><i class="fas fa-film"></i> [[${peliculasActivas}]]</h4>
+                            <a th:href="@{/admin/peliculas/listado}" class="btn btn-warning mt-2">[[#{admin.gestionar}]]</a>
+                        </div></div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card text-center bg-success text-white mb-3">
+                        <div class="card-body"><h3>[[#{admin.funcionesProximas}]]</h3>
+                            <h4 class="fs-2"><i class="fas fa-calendar-days"></i> [[${funcionesProximas}]]</h4>
+                            <a th:href="@{/admin/funciones/listado}" class="btn btn-warning mt-2">[[#{admin.gestionar}]]</a>
+                        </div></div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card text-center bg-success text-white mb-3">
+                        <div class="card-body"><h3>[[#{admin.usuariosActivos}]]</h3>
+                            <h4 class="fs-2"><i class="fas fa-users"></i> [[${usuariosActivos}]]</h4>
+                            <a th:href="@{/admin/usuarios/listado}" class="btn btn-warning mt-2">[[#{admin.gestionar}]]</a>
+                        </div></div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card text-center bg-success text-white mb-3">
+                        <div class="card-body"><h3>[[#{admin.reservasConfirmadas}]]</h3>
+                            <h4 class="fs-2"><i class="fas fa-ticket"></i> [[${reservasConfirmadas}]]</h4>
+                            <a th:href="@{/cartelera}" class="btn btn-warning mt-2">[[#{plantilla.cartelera}]]</a>
+                        </div></div>
+                </div>
+            </div>
+        </section>
+
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

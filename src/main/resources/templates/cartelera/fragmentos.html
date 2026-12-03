@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"/>
+
+    <body>
+        <!-- fragmento 1 filtros de la cartelera (se envían por GET) -->
+        <section th:fragment="filtros" class="container pt-4">
+            <form method="get" th:action="@{/cartelera}" class="was-validated">
+                <div class="card p-2">
+                    <div class="card-header"><h5 class="mb-0">[[#{cartelera.filtros}]]</h5></div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="desde">[[#{cartelera.desde}]]</label>
+                                <input type="date" id="desde" name="desde" th:value="${desde}" class="form-control"/>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="hasta">[[#{cartelera.hasta}]]</label>
+                                <input type="date" id="hasta" name="hasta" th:value="${hasta}" class="form-control"/>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="genero">[[#{cartelera.genero}]]</label>
+                                <select id="genero" name="genero" class="form-select">
+                                    <option value="">[[#{cartelera.generoTodos}]]</option>
+                                    <option th:each="g : ${generos}" th:value="${g}" th:selected="${g == genero}">[[${g}]]</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <label for="titulo">[[#{cartelera.titulo}]]</label>
+                                <input type="text" id="titulo" name="titulo" th:value="${titulo}" maxlength="150"
+                                       th:placeholder="#{cartelera.tituloAyuda}" class="form-control"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <a th:href="@{/cartelera}" class="btn btn-secondary">
+                            <i class="fa-solid fa-eraser"></i> [[#{accion.limpiar}]]</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-magnifying-glass"></i> [[#{accion.buscar}]]</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- fragmento 2 tarjetas de funciones -->
+        <section th:fragment="tarjetas" class="container py-4">
+            <p class="text-center text-muted" th:if="${funciones == null or funciones.empty}">[[#{cartelera.vacia}]]</p>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+                <div th:each="f : ${funciones}" class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header bg-white">
+                            <h5 class="card-title text-center text-truncate mb-0" th:title="${f.pelicula.titulo}">[[${f.pelicula.titulo}]]</h5>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <p class="mb-2">
+                                <span class="badge badge-genero">[[${f.pelicula.genero}]]</span>
+                                <span class="text-muted ms-2"><i class="fa-regular fa-clock"></i> [[#{cartelera.minutos(${f.pelicula.duracionMin})}]]</span>
+                            </p>
+                            <p class="mb-1"><i class="fa-regular fa-calendar"></i> [[${#temporals.format(f.fechaHora, 'EEEE dd/MM/yyyy')}]]</p>
+                            <p class="mb-1"><i class="fa-solid fa-film"></i> [[${#temporals.format(f.fechaHora, 'HH:mm')}]] · [[${f.sala}]]</p>
+                            <p class="card-text text-muted small mt-2 mb-auto">[[${f.pelicula.sinopsis}]]</p>
+                        </div>
+                        <div class="card-footer bg-white">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-success h5 mb-0" th:text="${#numbers.formatCurrency(f.precio)}">₡3 500,00</span>
+                                <span th:if="${f.cuposDisponibles > 0}" class="badge text-bg-success">[[#{cartelera.cupos(${f.cuposDisponibles})}]]</span>
+                                <span th:unless="${f.cuposDisponibles > 0}" class="badge text-bg-danger">[[#{cartelera.agotada}]]</span>
+                            </div>
+                            <!-- USUARIO reserva aquí mismo; el visitante va al login; ADMIN no reserva -->
+                            <form sec:authorize="hasRole('ROLE_USUARIO')" th:if="${f.cuposDisponibles > 0}"
+                                  method="post" th:action="@{/reservas/reservar}" class="was-validated">
+                                <input type="hidden" name="funcionId" th:value="${f.id}"/>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text">[[#{cartelera.entradas}]]</span>
+                                    <input type="number" name="cantidad" value="1" min="1" th:max="${f.cuposDisponibles}"
+                                           class="form-control" required/>
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="fas fa-ticket"></i> [[#{cartelera.reservar}]]</button>
+                                </div>
+                            </form>
+                            <a sec:authorize="!isAuthenticated()" th:if="${f.cuposDisponibles > 0}"
+                               th:href="@{/login}" class="btn btn-sm btn-warning w-100">
+                                <i class="fas fa-ticket"></i> [[#{cartelera.ingresar}]]</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </body>
+</html>
